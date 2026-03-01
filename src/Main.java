@@ -18,7 +18,8 @@ public class Main {
         System.out.println(pedido1.toString());
          */
 
-
+        GestionPedidos app = new GestionPedidos();
+        app.iniciarPrograma();
 
 
     }
