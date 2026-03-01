@@ -2,14 +2,24 @@
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        /*
+        Cliente cliente = new Cliente("Javier", "Ferrández Quesada", LocalDate.parse("2025-01-20"),"623 45 67 89", "Avenida del Carmen");
+        Producto producto = new Producto("Hamburguesa", 12);
+        Producto producto2 = new Producto("Pizza", 5.50);
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+        Pedido pedido1 = new Pedido(cliente);
+        pedido1.agregarProducto(producto);
+        pedido1.agregarProducto(producto);
+        pedido1.agregarProducto(producto2);
+        pedido1.eliminarProducto(1);
+
+        pedido1.pagar("efectivo", "50" );
+        pedido1.siguienteEstado();
+        System.out.println(pedido1.toString());
+         */
+
+
+
+
     }
 }

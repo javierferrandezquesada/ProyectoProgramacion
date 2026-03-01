@@ -82,7 +82,71 @@ public class Pedido {
         }
     }
 
+
+    @Override
+    public String toString() {
+
+        String ticket = "CANT.   PRODUCTO             PRECIO UD.   TOTAL\n";
+        ticket += "------- -------------------- ------------ ----------\n";
+
+        ArrayList<Producto> yaImpresos = new ArrayList<>();
+
+        // Recorremos cada producto de la lista
+        for (Producto actual : listaProductos) {
+
+            // Si no lo hemos procesado ya
+            if (yaImpresos.contains(actual) == false) {
+
+                // Segundo for-each: contamos cuántas veces está ese producto
+                int cantidad = 0;
+                for (Producto producto : listaProductos) {
+                    if (producto == actual) {
+                        cantidad++;
+                    }
+                }
+
+                double subtotal = cantidad * actual.getPrecio();
+
+                String nombre = actual.getNombre();
+
+                while (nombre.length() < 20) {
+                    nombre += " ";
+                }
+
+                // Construimos la línea del ticket
+                ticket += cantidad + "       " + nombre + " " + actual.getPrecio() + " €      " + subtotal + " €\n";
+
+                // Marcamos como impreso
+                yaImpresos.add(actual);
+            }
+        }
+
+
+        ticket += "-----------------------------------------------------\n";
+        ticket += "                               TOTAL PEDIDO: " + this.importeTotal + " €";
+
+        return ticket;
+    }
+
+
+    public LocalDateTime getFechaHora() {
+        return fechaHora;
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
     public long getCodigoPago() {
         return (pago != null) ? pago.getCodigoPago() : 0;
     }
+
+    public double getImporteTotal() {
+        return importeTotal;
+    }
+
+    public void setPago(PasarelaDePago pasarelaDePago) {
+        this.pago = pasarelaDePago;
+    }
+
 }
