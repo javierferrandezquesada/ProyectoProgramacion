@@ -10,14 +10,18 @@ public class Cliente {
     private String direccion;
     private ArrayList<Pedido> historial = new ArrayList<>();
 
-    public Cliente(String nombre, String apellidos, String telefono, String direccion) {
+    public Cliente(String nombre, String apellidos,  String telefono, String direccion) {
         this.nombre = nombre.toLowerCase();
         this.apellidos = apellidos.toUpperCase();
         this.fechaDeAlta = LocalDate.now();
-        this.telefono = telefono;
+
+        if (!Utils.esTelefonoValido(telefono)) {
+            throw new IllegalArgumentException("Error: El teléfono " + telefono + " no es válido.");
+        }
+        this.telefono = Utils.limpiarCadena(telefono);
+
         this.direccion = direccion;
     }
-
     public Cliente(String nombre, String apellidos) {
         this.nombre = nombre.toLowerCase();
         this.apellidos = apellidos.toUpperCase();
