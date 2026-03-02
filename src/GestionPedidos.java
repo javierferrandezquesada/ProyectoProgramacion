@@ -17,61 +17,87 @@ public class GestionPedidos {
      * Inicia el bucle principal de la aplicación que incluye la solicitud del teléfono,
      * la selección de productos y el proceso de pago.
      */
+    /**
+     * Inicia el bucle principal de la aplicación que incluye la solicitud del teléfono,
+     * la selección de productos y el proceso de pago.
+     */
     public void iniciarPrograma() {
         Scanner sc = new Scanner(System.in);
 
         cargarClientesPredeterminados();
         cargarCatalogoProductos();
 
-        System.out.print("INTRODUZCA TELÉFONO (0 SALIR): ");
-        String entrada = sc.nextLine();
+        Cliente clienteActual = null;
+        boolean clienteEncontrado = false;
 
-        if (!entrada.equals("0")) {
-            String telLimpio = Utils.limpiarCadena(entrada);
+        // Identificación del cliente
+        while (!clienteEncontrado) {
+            System.out.print("INTRODUZCA TELÉFONO (0 SALIR): ");
+            String entrada = sc.nextLine();
 
-            if (clientes.containsKey(telLimpio)) {
-                Cliente clienteActual = clientes.get(telLimpio);
-                Pedido nuevoPedido = clienteActual.realizarPedido();
+            if (entrada.equals("0")) {
+                System.out.println("Saliendo del programa...");
+                return;
+            }
 
-                while (nuevoPedido.getCodigoPago() == 0) {
-                    int opcion = -1;
-                    while (opcion != 0) {
-                        System.out.println("\nRealizando pedido el " + LocalDate.now() + "... Su pedido:");
-                        System.out.println(nuevoPedido);
+            String telefonoLimpio = Utils.limpiarCadena(entrada);
 
-                        System.out.println("\nAgregue los productos que desee a su pedido (0 para finalizar el pedido):");
-                        ArrayList<Producto> listaTemporal = new ArrayList<>(productos.values());
-
-                        for (int i = 0; i < listaTemporal.size(); i++) {
-                            Producto p = listaTemporal.get(i);
-                            System.out.println((i + 1) + ".- " + p.getNombre() + "\t\t" + p.getPrecio() + "€");
-                        }
-
-                        System.out.print("Elige un producto: ");
-                        opcion = sc.nextInt();
-                        sc.nextLine();
-
-                        if (opcion > 0 && opcion <= listaTemporal.size()) {
-                            nuevoPedido.agregarProducto(listaTemporal.get(opcion - 1));
-                        }
-                    }
-
-                    System.out.println("\nResumen de su pedido:");
-                    System.out.println(nuevoPedido);
-                    System.out.print("¿Continuar? (S/N): ");
-                    String continuar = sc.nextLine();
-
-                    if (continuar.equalsIgnoreCase("s")) {
-                        realizarProcesoPago(nuevoPedido, sc);
-                    }
-                }
+            if (clientes.containsKey(telefonoLimpio)) {
+                clienteActual = clientes.get(telefonoLimpio);
+                clienteEncontrado = true;
             } else {
-                System.out.println("ERROR: El cliente no existe!");
+                System.out.println("ERROR: El cliente no existe. Pruebe de nuevo.");
             }
         }
-        System.out.println("GRACIAS POR USAR NUESTRO SOFTWARE!");
-    }
 
+        Pedido nuevoPedido = clienteActual.realizarPedido();
+
+
+        // Gestión del pedido
+        while (nuevoPedido.getCodigoPago() == 0) {
+
+            boolean seguirAnadiendo = true;
+
+            while (seguirAnadiendo) {
+                System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
+                ArrayList<Producto> listaTemporal = new ArrayList<>(productos.values());
+
+                for (int i = 0; i < listaTemporal.size(); i++) {
+                    Producto p = listaTemporal.get(i);
+                    System.out.println((i + 1) + ".- " + p.getNombre() + "\t\t" + p.getPrecio() + "€");
+                }
+
+                System.out.print("Elige un producto (0 para terminar): ");
+                String entradaOpcion = sc.nextLine();
+
+
+                if (entradaOpcion.length() == 1 && entradaOpcion.charAt(0) >= '0' && entradaOpcion.charAt(0) <= '9') {
+
+                    int opcionNumerica = Integer.parseInt(entradaOpcion);
+
+                    if (opcionNumerica == 0) {
+                        seguirAnadiendo = false;
+                    } else if (opcionNumerica > 0 && opcionNumerica <= listaTemporal.size()) {
+                        nuevoPedido.agregarProducto(listaTemporal.get(opcionNumerica - 1));
+                    } else {
+                        System.out.println("Esa opción no existe.");
+                    }
+                } else {
+                    System.out.println("Error: Introduce un único número del 0 al 9.");
+                }
+            }
+
+            System.out.println("\n--- RESUMEN FINAL ---");
+            System.out.println(nuevoPedido);
+            System.out.print("¿Desea proceder al pago? (S/N): ");
+            String respuesta = sc.nextLine();
+
+            if (respuesta.equalsIgnoreCase("s")) {
+                realizarProcesoPago(nuevoPedido, sc);
+            }
+        }
+        System.out.println("\nGRACIAS POR USAR NUESTRO SOFTWARE!");
+    }
 
 
     /**
@@ -83,15 +109,30 @@ public class GestionPedidos {
     private void realizarProcesoPago(Pedido pedido, Scanner sc) {
         PasarelaDePago pasarela = new PasarelaDePago(pedido.getImporteTotal());
         System.out.println("\nIMPORTE " + pedido.getImporteTotal() + " €.");
-        System.out.println("1.- EFECTIVO.\n2.- TARJETA.\n3.- CUENTA.");
-        System.out.print("Seleccione un método de pago: ");
-        int metodo = sc.nextInt();
-        sc.nextLine();
+
+        int metodo = 0;
+        boolean metodoValido = false;
+
+        while (!metodoValido) {
+            System.out.println("1.- EFECTIVO.\n2.- TARJETA.\n3.- CUENTA.");
+            System.out.print("Seleccione un método de pago: ");
+            String entrada = sc.nextLine();
+
+
+            if (entrada.length() == 1 && entrada.charAt(0) >= '1' && entrada.charAt(0) <= '3') {
+                metodo = Integer.parseInt(entrada);
+                metodoValido = true;
+            } else {
+                System.out.println("Error: Por favor, introduce un número válido (1, 2 o 3).");
+            }
+        }
+
 
         if (metodo == 1) {
-            sc.nextLine();
             System.out.print("Introduce la cantidad a entregar: ");
-            double entrega = sc.nextDouble();
+
+            String entregaString = sc.nextLine();
+            double entrega = Double.parseDouble(entregaString);
             pasarela.pagarEfectivo(entrega);
         } else if (metodo == 2) {
             System.out.print("Introduce número de tarjeta: ");
@@ -107,10 +148,7 @@ public class GestionPedidos {
 
             System.out.println("OPERACIÓN REALIZADA CON ÉXITO.");
             System.out.println("PEDIDO: " + pedido.getCodigoPago() + "  ESTADO: PAGADO");
-
-
         }
-
     }
 
     public void darAltaCliente(Cliente cliente) {
@@ -138,5 +176,8 @@ public class GestionPedidos {
         darAltaProducto(new Producto("CocaCola", 1.7));
         darAltaProducto(new Producto("Hamburguesa", 8));
         darAltaProducto(new Producto("Pizza", 8));
+        darAltaProducto(new Producto("Espaguetis", 7));
+        darAltaProducto(new Producto("Macarrones", 7));
+        darAltaProducto(new Producto("Croquetas", 4));
     }
 }
