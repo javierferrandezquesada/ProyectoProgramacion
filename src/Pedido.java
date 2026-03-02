@@ -1,6 +1,12 @@
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
+/**
+ * Gestiona los productos del pedido, el cálculo del importe total
+ * y el estado del pedido.
+ * @author Javier Ferrández
+ * @version 1.0
+ */
 public class Pedido {
     private Cliente cliente;
     private LocalDateTime fechaHora;
@@ -14,6 +20,11 @@ public class Pedido {
         this.fechaHora = LocalDateTime.now();
     }
 
+    /**
+     * Añade un producto a la lista actual y actualiza el importe total.
+     * Solo funciona si el pedido no ha sido pagado.
+     * @param producto El objeto Producto que vamos a añadir.
+     */
     public void agregarProducto(Producto producto) {
         // Solo permite agregar si no está pagado
         if (pago == null || pago.getCodigoPago() == 0) {
@@ -22,6 +33,10 @@ public class Pedido {
         }
     }
 
+    /**
+     * Elimina un producto de la lista basándose en su posición.
+     * @param posicion Posición del producto en la Lista.
+     */
     public void eliminarProducto(int posicion) {
         // Solo podemos borrar si el pedido NO está pagado
         if (this.pago == null) {
@@ -47,6 +62,13 @@ public class Pedido {
         }
     }
 
+
+    /**
+     * Procesa el pago del pedido. Si es válido, actualiza el estado a "PAGADO"
+     * y fija la fecha definitiva de cierre del pedido.
+     * @param tipoDePago Métod0 de pago (EFECTIVO, TARJETA, CUENTA).
+     * @param datoParaValidar Dato con el que pagas (dinero entregado, nº tarjeta, etc.).
+     */
     public void pagar(String tipoDePago, String datoParaValidar) {
 
         // Si ya está pagado, no hacemos nada y avisamos
@@ -82,7 +104,10 @@ public class Pedido {
         }
     }
 
-
+    /**
+     * Genera el ticket de compra agrupando productos repetidos y calculando importes.
+     * @return Representación del pedido.
+     */
     @Override
     public String toString() {
 

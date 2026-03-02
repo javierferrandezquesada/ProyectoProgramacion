@@ -1,6 +1,12 @@
 import java.time.LocalDate;
 import java.util.ArrayList;
 
+/**
+ * Representa a un cliente y almacena sus datos personales,
+ * dirección y un historial de los pedidos que ha pagado satisfactoriamente.
+ * @author Javier Ferrández
+ * @version 1.0
+ */
 public class Cliente {
 
     private String nombre;
@@ -10,6 +16,16 @@ public class Cliente {
     private String direccion;
     private ArrayList<Pedido> historial = new ArrayList<>();
 
+
+    /**
+     * Constructor que pasa el nombre a minúsculas y apellidos a mayúsculas,
+     * y valida el teléfono.
+     * @param nombre Nombre del cliente.
+     * @param apellidos Apellidos del cliente.
+     * @param telefono Teléfono de contacto
+     * @param direccion Domicilio.
+     * @throws IllegalArgumentException Si el teléfono no es válido.
+     */
     public Cliente(String nombre, String apellidos,  String telefono, String direccion) {
         this.nombre = nombre.toLowerCase();
         this.apellidos = apellidos.toUpperCase();
@@ -29,7 +45,11 @@ public class Cliente {
     }
 
 
-
+    /**
+     * Registra un pedido en el historial del cliente. Solo acepta pedidos pagados
+     * y evita duplicados comparando el código de pago.
+     * @param nuevoPedido El pedido finalizado a registrar.
+     */
 
     public void agregarPedidoAlHistorial(Pedido nuevoPedido) {
         if (nuevoPedido != null && nuevoPedido.getCodigoPago() != 0) {
@@ -49,6 +69,11 @@ public class Cliente {
         }
     }
 
+
+    /**
+     * Inicia el proceso de creación de un nuevo pedido para este cliente.
+     * @return Un objeto Pedido con el nuevo pedido.
+     */
     public Pedido realizarPedido() {
         // El cliente crea el pedido para sí mismo (this)
         Pedido nuevoPedido = new Pedido(this);

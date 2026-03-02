@@ -1,6 +1,18 @@
+
+/**
+ * Clase en la que tenemos métodos que llamaremos posteriormente para la limpieza de datos,
+ * validación de teléfonos, tarjetas y cuentas bancarias, y el desglose del cambio.
+ * @author Javier Ferrández
+ * @version 1.0
+ */
+
 public class Utils {
 
-    // Limpia espacios, guiones y barras
+    /**
+     * Elimina barras, guiones y espacios para limpiar el String.
+     * @param cadena El String a limpiar.
+     * @return El String resultante ya limpio.
+     */
     public static String limpiarCadena(String cadena) {
         if (cadena == null) {
             return "";
@@ -8,6 +20,11 @@ public class Utils {
         return cadena.replace(" ", "").replace("/", "").replace("-", "");
     }
 
+    /**
+     * Verifica si el teléfono es válido (9 dígito y que empiece por 6, 7, 8 o 9).
+     * @param telefono String con el teléfono a validar.
+     * @return true si el teléfono es válido, false si no lo es.
+     */
     public static boolean esTelefonoValido(String telefono) {
         // Usamos el métod0 limpiarCadena para obtener la cadena pura
         String limpio = limpiarCadena(telefono);
@@ -37,7 +54,11 @@ public class Utils {
 
 
 
-    // Algoritmo de validación de cuenta
+    /**
+     * Algoritmo para calcular el dígito de control de una cuenta bancaria.
+     * @param codigo Bloque numérico de la cuenta utilizado para el cálculo.
+     * @return El dígito de control resultante (0-9).
+     */
     public static int calcularDigitoControl(String codigo) {
         int sumaProductos = 0;
         int factorActual = 1;
@@ -60,7 +81,13 @@ public class Utils {
         return digitoControl;
     }
 
-    // Algoritmo de validación de tarjeta
+
+
+    /**
+     * Valida un número de tarjeta de crédito
+     * @param numTarjeta Cadena de 16 dígitos de la tarjeta.
+     * @return true si es válida.
+     */
     public static boolean esTarjetaValida(String numTarjeta) {
         int suma = 0;
         for (int i = 0; i < numTarjeta.length(); i++) {
@@ -75,7 +102,13 @@ public class Utils {
         return (suma % 10 == 0 && suma <= 150);
     }
 
-    // Desglose de billetes y monedas
+
+
+    /**
+     * Muestra por consola el desglose detallado de billetes y monedas para una
+     * cantidad dada.
+     * @param cambio Cantidad decimal a devolver al cliente.
+     */
     public static void desglosarCambio(double cambio) {
         System.out.println("\n--- SU CAMBIO ---");
         int centimos = (int) Math.round(cambio * 100);

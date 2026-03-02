@@ -1,6 +1,4 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
+public class Main{
     public static void main(String[] args) {
         /*
         Cliente cliente = new Cliente("Javier", "Ferrández Quesada", LocalDate.parse("2025-01-20"),"623 45 67 89", "Avenida del Carmen");

@@ -1,13 +1,31 @@
+
+/**
+ * Simula una pasarela de pagos que valida diferentes métodos de pago y
+ * genera códigos de pago basados en el tiempo del momento en el que se hace el pedido.
+ * @author Javier Ferrández
+ * @version 1.0
+ */
+
 public class PasarelaDePago {
 
     private double importe;
     private long codigoPago;
 
+    /**
+     * Crea una nueva pasarela para un importe específico.
+     * @param importe Cantidad que se debe cobrar en el pedido.
+     */
     public PasarelaDePago(double importe) {
         this.importe = Math.round(importe * 100.0) / 100.0;
         this.codigoPago = 0;
     }
 
+
+    /**
+     * Finaliza la transacción de forma interna.
+     * Pone el importe pendiente a cero y genera un código de pago único
+     * basado en el tiempo actual del sistema (System.currentTimeMillis).
+     */
     private void confirmarPago() {
         // Ponemos el importe a 0 porque ya se ha cobrado la deuda
         this.importe = 0;
@@ -17,6 +35,12 @@ public class PasarelaDePago {
         this.codigoPago = System.currentTimeMillis();
     }
 
+
+    /**
+     * Procesa el pago en efectivo.
+     * Verifica que la cantidad entregada sea igual o superior al importe del pedido.
+     * @param entrega Cantidad de dinero físico aportada por el cliente.
+     */
     public void pagarEfectivo(double entrega) {
         if (entrega >= this.importe) {
             double cambio = entrega - this.importe;
@@ -27,6 +51,13 @@ public class PasarelaDePago {
         }
     }
 
+
+    /**
+     * Valida y procesa el cobro mediante tarjeta de crédito.
+     * Limpia la cadena de caracteres extraños, comprueba que tenga 16 dígitos
+     * y aplica el algoritmo de validación
+     * @param numero String con el número de la tarjeta.
+     */
     public void pagarTarjeta(String numero) {
         String limpia = Utils.limpiarCadena(numero);
         if (limpia.length() == 16 && Utils.esTarjetaValida(limpia)) {
@@ -37,6 +68,14 @@ public class PasarelaDePago {
         }
     }
 
+
+    /**
+     * Valida y procesa el cobro mediante cuenta bancaria (20 dígitos).
+     * El métod0 extrae los bloques correspondientes y verifica que los
+     * dígitos de control (posiciones 9 y 10) coincidan con el cálculo
+     * de los algoritmos
+     * @param cuenta String de 20 dígitos que representa la cuenta bancaria.
+     */
     public void pagarCuenta(String cuenta) {
         String limpia = Utils.limpiarCadena(cuenta);
         if (limpia.length() == 20) {
