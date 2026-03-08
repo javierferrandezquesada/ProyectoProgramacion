@@ -1,7 +1,7 @@
 public class Main{
     public static void main(String[] args) {
         /*
-        Cliente cliente = new Cliente("Javier", "Ferrández Quesada", LocalDate.parse("2025-01-20"),"623 45 67 89", "Avenida del Carmen");
+        Cliente cliente = new Cliente("Javier", "Ferrández Quesada", "623 45 67 89", "Calle Inventada");
         Producto producto = new Producto("Hamburguesa", 12);
         Producto producto2 = new Producto("Pizza", 5.50);
 

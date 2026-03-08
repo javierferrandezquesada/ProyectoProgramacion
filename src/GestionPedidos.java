@@ -40,7 +40,7 @@ public class GestionPedidos {
                 clienteActual = clientes.get(telefonoLimpio);
                 clienteEncontrado = true;
             } else {
-                System.out.println("ERROR: El cliente no existe. Pruebe de nuevo.");
+                System.out.println("Error: El cliente no existe. Pruebe de nuevo.");
             }
         }
 
@@ -67,8 +67,8 @@ public class GestionPedidos {
                     System.out.print("Introduce la posición del producto a borrar del ticket: ");
                     String posicionTicket = sc.nextLine();
                     if (posicionTicket.length() > 0 && posicionTicket.charAt(0) >= '1' && posicionTicket.charAt(0) <= '9') {
-                        int pos = Integer.parseInt(posicionTicket);
-                        nuevoPedido.eliminarProducto(pos - 1);
+                        int posicion = Integer.parseInt(posicionTicket);
+                        nuevoPedido.eliminarProducto(posicion - 1);
                         System.out.println("Producto eliminado.");
                     } else {
                         System.out.println("Posición no válida.");
