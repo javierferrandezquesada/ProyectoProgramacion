@@ -81,8 +81,7 @@ public class Pedido {
         this.pago = new PasarelaDePago(this.importeTotal);
 
         // Procesamos el tipo de pago elegido
-        // creación del objeto de la Pasarela con el importe total acumulado
-        // si el cliente añade productos antes de pagar, la pasarela siempre tendrá el precio actualizado."
+        // si el cliente añade productos antes de pagar, la pasarela siempre tendrá el precio actualizado.
         if (tipoDePago.equalsIgnoreCase("EFECTIVO")) {
             // El datoParaValidar aquí es el dinero que entrega el cliente
             double dineroEntregado = Double.parseDouble(datoParaValidar);
@@ -101,6 +100,7 @@ public class Pedido {
         if (this.pago.getCodigoPago() != 0) {
             this.estado = "PAGADO";
             this.fechaHora = LocalDateTime.now();
+            this.cliente.agregarPedidoAlHistorial(this);
         }
     }
 
@@ -153,10 +153,6 @@ public class Pedido {
         return ticket;
     }
 
-
-    public LocalDateTime getFechaHora() {
-        return fechaHora;
-    }
 
     public Cliente getCliente() {
         return cliente;

@@ -145,21 +145,20 @@ public class GestionPedidos {
 
         if (metodo == 1) {
             System.out.print("Introduce la cantidad a entregar: ");
-
             String entregaString = sc.nextLine();
-            double entrega = Double.parseDouble(entregaString);
-            pasarela.pagarEfectivo(entrega);
+            pedido.pagar("EFECTIVO", entregaString);
+
         } else if (metodo == 2) {
             System.out.print("Introduce número de tarjeta: ");
-            pasarela.pagarTarjeta(sc.nextLine());
+            pedido.pagar("TARJETA", sc.nextLine());
+
         } else if (metodo == 3) {
             System.out.print("Introduce número de cuenta: ");
-            pasarela.pagarCuenta(sc.nextLine());
+            pedido.pagar("CUENTA", sc.nextLine());
         }
 
         if (pasarela.getCodigoPago() != 0) {
             pedido.setPago(pasarela);
-            pedido.getCliente().agregarPedidoAlHistorial(pedido);
 
             System.out.println("OPERACIÓN REALIZADA CON ÉXITO.");
             System.out.println("PEDIDO: " + pedido.getCodigoPago() + "  ESTADO: PAGADO");

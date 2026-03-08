@@ -16,6 +16,8 @@ public class PasarelaDePago {
      * @param importe Cantidad que se debe cobrar en el pedido.
      */
     public PasarelaDePago(double importe) {
+        // Redondea el importe a dos decimales
+        // Devuelve la coma a su lugar original (ej. 1056.0 / 100 -> 10.56)
         this.importe = Math.round(importe * 100.0) / 100.0;
         this.codigoPago = 0;
     }
