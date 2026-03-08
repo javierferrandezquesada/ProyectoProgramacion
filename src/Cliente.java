@@ -5,7 +5,7 @@ import java.util.ArrayList;
  * Representa a un cliente y almacena sus datos personales,
  * dirección y un historial de los pedidos que ha pagado satisfactoriamente.
  * @author Javier Ferrández
- * @version 1.0
+ * @version 1.1
  */
 public class Cliente {
 

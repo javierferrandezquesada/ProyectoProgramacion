@@ -5,7 +5,7 @@ import java.util.ArrayList;
  * Gestiona los productos del pedido, el cálculo del importe total
  * y el estado del pedido.
  * @author Javier Ferrández
- * @version 1.0
+ * @version 1.2
  */
 public class Pedido {
     private Cliente cliente;

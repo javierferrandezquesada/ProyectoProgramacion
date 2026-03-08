@@ -1,11 +1,10 @@
-import java.time.LocalDate;
 import java.util.*;
 
 /**
  * Clase principal de lógica que une la interacción entre
  * el catálogo de productos, los clientes y la interfaz de usuario.
  * @author Javier Ferrández
- * @version 1.0
+ * @version 1.5
  */
 
 public class GestionPedidos {
@@ -13,10 +12,6 @@ public class GestionPedidos {
     private Map<String, Producto> productos = new TreeMap<>();
 
 
-    /**
-     * Inicia el bucle principal de la aplicación que incluye la solicitud del teléfono,
-     * la selección de productos y el proceso de pago.
-     */
     /**
      * Inicia el bucle principal de la aplicación que incluye la solicitud del teléfono,
      * la selección de productos y el proceso de pago.
@@ -30,7 +25,6 @@ public class GestionPedidos {
         Cliente clienteActual = null;
         boolean clienteEncontrado = false;
 
-        // Identificación del cliente
         while (!clienteEncontrado) {
             System.out.print("INTRODUZCA TELÉFONO (0 SALIR): ");
             String entrada = sc.nextLine();
@@ -52,7 +46,6 @@ public class GestionPedidos {
 
         Pedido nuevoPedido = clienteActual.realizarPedido();
 
-
         // Gestión del pedido
         while (nuevoPedido.getCodigoPago() == 0) {
 
@@ -67,12 +60,21 @@ public class GestionPedidos {
                     System.out.println((i + 1) + ".- " + p.getNombre() + "\t\t" + p.getPrecio() + "€");
                 }
 
-                System.out.print("Elige un producto (0 para terminar): ");
-                String entradaOpcion = sc.nextLine();
+                System.out.print("Elige un producto (0 para terminar, B para borrar): ");
+                String entradaOpcion = sc.nextLine().toUpperCase();
 
-
-                if (entradaOpcion.length() == 1 && entradaOpcion.charAt(0) >= '0' && entradaOpcion.charAt(0) <= '9') {
-
+                if (entradaOpcion.equals("B")) {
+                    System.out.print("Introduce la posición del producto a borrar del ticket: ");
+                    String posicionTicket = sc.nextLine();
+                    if (posicionTicket.length() > 0 && posicionTicket.charAt(0) >= '1' && posicionTicket.charAt(0) <= '9') {
+                        int pos = Integer.parseInt(posicionTicket);
+                        nuevoPedido.eliminarProducto(pos - 1);
+                        System.out.println("Producto eliminado.");
+                    } else {
+                        System.out.println("Posición no válida.");
+                    }
+                }
+                else if (entradaOpcion.length() == 1 && entradaOpcion.charAt(0) >= '0' && entradaOpcion.charAt(0) <= '9') {
                     int opcionNumerica = Integer.parseInt(entradaOpcion);
 
                     if (opcionNumerica == 0) {
@@ -83,18 +85,31 @@ public class GestionPedidos {
                         System.out.println("Esa opción no existe.");
                     }
                 } else {
-                    System.out.println("Error: Introduce un único número del 0 al 9.");
+                    System.out.println("Error: Introduce un número o la letra 'B'.");
                 }
             }
 
             System.out.println("\n--- RESUMEN FINAL ---");
             System.out.println(nuevoPedido);
-            System.out.print("¿Desea proceder al pago? (S/N): ");
-            String respuesta = sc.nextLine();
 
-            if (respuesta.equalsIgnoreCase("s")) {
+            String respuesta = "";
+            boolean respuestaValida = false;
+
+            while (!respuestaValida) {
+                System.out.print("¿Desea proceder al pago? (S/N): ");
+                respuesta = sc.nextLine().toUpperCase();
+
+                if (respuesta.equals("S") || respuesta.equals("N")) {
+                    respuestaValida = true;
+                } else {
+                    System.out.println("Error: Por favor, pulse solo S para pagar o N para seguir comprando.");
+                }
+            }
+
+            if (respuesta.equals("S")) {
                 realizarProcesoPago(nuevoPedido, sc);
             }
+            // Si es "N", el bucle principal se repite y vuelve a entrar en "seguirAnadiendo"
         }
         System.out.println("\nGRACIAS POR USAR NUESTRO SOFTWARE!");
     }

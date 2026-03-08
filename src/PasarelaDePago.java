@@ -3,7 +3,7 @@
  * Simula una pasarela de pagos que valida diferentes métodos de pago y
  * genera códigos de pago basados en el tiempo del momento en el que se hace el pedido.
  * @author Javier Ferrández
- * @version 1.0
+ * @version 1.4
  */
 
 public class PasarelaDePago {
@@ -93,6 +93,8 @@ public class PasarelaDePago {
             } else {
                 System.out.println("Dígitos de control de cuenta erróneos.");
             }
+        } else {
+            System.out.println("El numero de cuenta no es válido, no tiene 20 números");
         }
     }
 

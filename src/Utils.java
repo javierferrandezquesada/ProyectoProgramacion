@@ -3,7 +3,7 @@
  * Clase en la que tenemos métodos que llamaremos posteriormente para la limpieza de datos,
  * validación de teléfonos, tarjetas y cuentas bancarias, y el desglose del cambio.
  * @author Javier Ferrández
- * @version 1.0
+ * @version 1.2
  */
 
 public class Utils {
