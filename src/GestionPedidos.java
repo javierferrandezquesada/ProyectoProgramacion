@@ -53,6 +53,8 @@ public class GestionPedidos {
 
             while (seguirAnadiendo) {
                 System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
+                // Usamos lista temporal con los valores del mapa para poder acceder a
+                // los productos por su posicion
                 ArrayList<Producto> listaTemporal = new ArrayList<>(productos.values());
 
                 for (int i = 0; i < listaTemporal.size(); i++) {
@@ -122,7 +124,6 @@ public class GestionPedidos {
      * @param sc Scanner para la entrada de datos.
      */
     private void realizarProcesoPago(Pedido pedido, Scanner sc) {
-        PasarelaDePago pasarela = new PasarelaDePago(pedido.getImporteTotal());
         System.out.println("\nIMPORTE " + pedido.getImporteTotal() + " €.");
 
         int metodo = 0;
@@ -157,9 +158,7 @@ public class GestionPedidos {
             pedido.pagar("CUENTA", sc.nextLine());
         }
 
-        if (pasarela.getCodigoPago() != 0) {
-            pedido.setPago(pasarela);
-
+        if (pedido.getCodigoPago() != 0) {
             System.out.println("OPERACIÓN REALIZADA CON ÉXITO.");
             System.out.println("PEDIDO: " + pedido.getCodigoPago() + "  ESTADO: PAGADO");
         }
