@@ -1,3 +1,4 @@
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
@@ -7,7 +8,7 @@ import java.util.ArrayList;
  * @author Javier Ferrández
  * @version 1.2
  */
-public class Pedido {
+public class Pedido implements Serializable {
     private Cliente cliente;
     private LocalDateTime fechaHora;
     private ArrayList<Producto> listaProductos = new ArrayList<>();

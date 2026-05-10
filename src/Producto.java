@@ -1,3 +1,5 @@
+import java.io.Serializable;
+
 /**
  * Representa un producto individual que puede ser añadido a un pedido.
  * Contiene el nombre y el precio.
@@ -6,7 +8,7 @@
  */
 
 
-public class Producto {
+public class Producto implements Serializable {
     private String nombre;
     private double precio;
 

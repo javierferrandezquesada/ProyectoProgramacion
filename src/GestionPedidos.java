@@ -1,3 +1,4 @@
+import java.io.*;
 import java.util.*;
 
 /**
@@ -19,100 +20,142 @@ public class GestionPedidos {
     public void iniciarPrograma() {
         Scanner sc = new Scanner(System.in);
 
-        cargarClientesPredeterminados();
-        cargarCatalogoProductos();
+        String opcionCarga = "";
+        while (!opcionCarga.equals("1") && !opcionCarga.equals("2")) {
+            System.out.println("1. Cargar datos desde fichero");
+            System.out.println("2. Iniciar con datos predeterminados (Pruebas)");
+            System.out.print("Seleccione una opción (1 o 2): ");
+            opcionCarga = sc.nextLine();
+
+            if (!opcionCarga.equals("1") && !opcionCarga.equals("2")) {
+                System.out.println("Opción incorrecta. Escribe 1 o 2.");
+            }
+        }
+
+        if (opcionCarga.equals("1")) {
+            System.out.print("Introduce el nombre del fichero a cargar: ");
+            cargarDatos(sc.nextLine());
+        } else {
+            cargarClientesPredeterminados();
+            cargarCatalogoProductos();
+            System.out.println("Iniciando con datos de prueba...");
+        }
+
 
         Cliente clienteActual = null;
-        boolean clienteEncontrado = false;
+        boolean terminarPrograma = false;
 
-        while (!clienteEncontrado) {
-            System.out.print("INTRODUZCA TELÉFONO (0 SALIR): ");
-            String entrada = sc.nextLine();
+        while (clienteActual == null && !terminarPrograma) {
+            System.out.println("\n--- MENÚ DE ACCESO ---");
+            System.out.println("1. Buscar cliente (Teléfono)");
+            System.out.println("2. Registrar nuevo cliente");
+            System.out.println("0. Salir");
+            System.out.print("Seleccione una opción: ");
+            String seleccionMenuCliente = sc.nextLine();
 
-            if (entrada.equals("0")) {
-                System.out.println("Saliendo del programa...");
-                return;
-            }
+            if (seleccionMenuCliente.equals("1")) {
+                System.out.print("Introduce el teléfono del cliente: ");
+                String telefonoBusqueda = Utils.limpiarCadena(sc.nextLine());
 
-            String telefonoLimpio = Utils.limpiarCadena(entrada);
+                if (clientes.containsKey(telefonoBusqueda)) {
+                    clienteActual = clientes.get(telefonoBusqueda);
+                    System.out.println("Bienvenido/a, " + clienteActual.getNombre());
+                } else {
+                    System.out.println("Error: No existe ningún cliente con ese número.");
+                }
+            } else if (seleccionMenuCliente.equals("2")) {
+                System.out.print("Teléfono para la nueva alta: ");
+                String telefonoNuevoCliente = Utils.limpiarCadena(sc.nextLine());
 
-            if (clientes.containsKey(telefonoLimpio)) {
-                clienteActual = clientes.get(telefonoLimpio);
-                clienteEncontrado = true;
+                if (Utils.esTelefonoValido(telefonoNuevoCliente)) {
+                    clienteActual = menuAltaCliente(sc, telefonoNuevoCliente);
+                } else {
+                    System.out.println("Error: El teléfono introducido no es válido.");
+                }
+            } else if (seleccionMenuCliente.equals("0")) {
+                terminarPrograma = true;
             } else {
-                System.out.println("Error: El cliente no existe. Pruebe de nuevo.");
+                System.out.println("Opción incorrecta.");
             }
         }
 
-        Pedido nuevoPedido = clienteActual.realizarPedido();
 
-        // Gestión del pedido
-        while (nuevoPedido.getCodigoPago() == 0) {
+        if (clienteActual != null) {
+            Pedido nuevoPedido = clienteActual.realizarPedido();
 
-            boolean seguirAnadiendo = true;
+            // Gestión del pedido
+            while (nuevoPedido.getCodigoPago() == 0) {
+                boolean seguirAnadiendo = true;
 
-            while (seguirAnadiendo) {
-                System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
-                // Usamos lista temporal con los valores del mapa para poder acceder a
-                // los productos por su posicion
-                ArrayList<Producto> listaTemporal = new ArrayList<>(productos.values());
+                while (seguirAnadiendo) {
+                    System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
+                    // Usamos lista temporal con los valores del mapa para poder acceder a
+                    // los productos por su posicion
+                    ArrayList<Producto> listaTemporal = new ArrayList<>(productos.values());
 
-                for (int i = 0; i < listaTemporal.size(); i++) {
-                    Producto p = listaTemporal.get(i);
-                    System.out.println((i + 1) + ".- " + p.getNombre() + "\t\t" + p.getPrecio() + "€");
-                }
+                    for (int i = 0; i < listaTemporal.size(); i++) {
+                        Producto p = listaTemporal.get(i);
+                        System.out.println((i + 1) + ".- " + p.getNombre() + "\t\t" + p.getPrecio() + "€");
+                    }
 
-                System.out.print("Elige un producto (0 para terminar, B para borrar): ");
-                String entradaOpcion = sc.nextLine().toUpperCase();
+                    System.out.print("Elige un producto (0 para terminar, B para borrar): ");
+                    String entradaOpcion = sc.nextLine().toUpperCase();
 
-                if (entradaOpcion.equals("B")) {
-                    System.out.print("Introduce la posición del producto a borrar del ticket: ");
-                    String posicionTicket = sc.nextLine();
-                    if (posicionTicket.length() > 0 && posicionTicket.charAt(0) >= '1' && posicionTicket.charAt(0) <= '9') {
-                        int posicion = Integer.parseInt(posicionTicket);
-                        nuevoPedido.eliminarProducto(posicion - 1);
-                        System.out.println("Producto eliminado.");
+                    if (entradaOpcion.equals("B")) {
+                        System.out.print("Introduce la posición del producto a borrar del ticket: ");
+                        String posicionTicket = sc.nextLine();
+                        if (posicionTicket.length() > 0 && posicionTicket.charAt(0) >= '1' && posicionTicket.charAt(0) <= '9') {
+                            int posicion = Integer.parseInt(posicionTicket);
+                            nuevoPedido.eliminarProducto(posicion - 1);
+                            System.out.println("Producto eliminado.");
+                        } else {
+                            System.out.println("Posición no válida.");
+                        }
+                    } else if (entradaOpcion.length() == 1 && entradaOpcion.charAt(0) >= '0' && entradaOpcion.charAt(0) <= '9') {
+                        int opcionNumerica = Integer.parseInt(entradaOpcion);
+
+                        if (opcionNumerica == 0) {
+                            seguirAnadiendo = false;
+                        } else if (opcionNumerica > 0 && opcionNumerica <= listaTemporal.size()) {
+                            nuevoPedido.agregarProducto(listaTemporal.get(opcionNumerica - 1));
+                        } else {
+                            System.out.println("Esa opción no existe.");
+                        }
                     } else {
-                        System.out.println("Posición no válida.");
+                        System.out.println("Error: Introduce un número o la letra 'B'.");
                     }
                 }
-                else if (entradaOpcion.length() == 1 && entradaOpcion.charAt(0) >= '0' && entradaOpcion.charAt(0) <= '9') {
-                    int opcionNumerica = Integer.parseInt(entradaOpcion);
 
-                    if (opcionNumerica == 0) {
-                        seguirAnadiendo = false;
-                    } else if (opcionNumerica > 0 && opcionNumerica <= listaTemporal.size()) {
-                        nuevoPedido.agregarProducto(listaTemporal.get(opcionNumerica - 1));
+                System.out.println("\n--- RESUMEN ---");
+                System.out.println(nuevoPedido);
+
+                String respuesta = "";
+                boolean respuestaValida = false;
+
+                while (!respuestaValida) {
+                    System.out.print("¿Desea proceder al pago? (S/N): ");
+                    respuesta = sc.nextLine().toUpperCase();
+
+                    if (respuesta.equals("S") || respuesta.equals("N")) {
+                        respuestaValida = true;
                     } else {
-                        System.out.println("Esa opción no existe.");
+                        System.out.println("Error: Por favor, pulse solo S para pagar o N para seguir comprando.");
                     }
-                } else {
-                    System.out.println("Error: Introduce un número o la letra 'B'.");
                 }
-            }
 
-            System.out.println("\n--- RESUMEN FINAL ---");
-            System.out.println(nuevoPedido);
-
-            String respuesta = "";
-            boolean respuestaValida = false;
-
-            while (!respuestaValida) {
-                System.out.print("¿Desea proceder al pago? (S/N): ");
-                respuesta = sc.nextLine().toUpperCase();
-
-                if (respuesta.equals("S") || respuesta.equals("N")) {
-                    respuestaValida = true;
-                } else {
-                    System.out.println("Error: Por favor, pulse solo S para pagar o N para seguir comprando.");
+                if (respuesta.equals("S")) {
+                    realizarProcesoPago(nuevoPedido, sc);
                 }
+                // Si es "N", el bucle principal se repite y vuelve a entrar en "seguirAnadiendo"
             }
-
-            if (respuesta.equals("S")) {
-                realizarProcesoPago(nuevoPedido, sc);
-            }
-            // Si es "N", el bucle principal se repite y vuelve a entrar en "seguirAnadiendo"
         }
+
+        System.out.print("\n¿Desea guardar los cambios antes de salir? (S/N): ");
+        if (sc.nextLine().equalsIgnoreCase("S")) {
+            System.out.print("Introduce el nombre del fichero para guardar: ");
+            guardarDatos(sc.nextLine());
+        }
+
         System.out.println("\nGRACIAS POR USAR NUESTRO SOFTWARE!");
     }
 
@@ -192,5 +235,59 @@ public class GestionPedidos {
         darAltaProducto(new Producto("Espaguetis", 7));
         darAltaProducto(new Producto("Macarrones", 7));
         darAltaProducto(new Producto("Croquetas", 4));
+    }
+
+    private Cliente menuAltaCliente(Scanner sc, String telefono) {
+        System.out.print("Nombre: ");
+        String nombre = sc.nextLine();
+        System.out.print("Apellidos: ");
+        String apellido = sc.nextLine();
+        System.out.print("Dirección: ");
+        String direccion = sc.nextLine();
+
+        Cliente nuevo = new Cliente(nombre, apellido, telefono, direccion);
+        darAltaCliente(nuevo);
+        System.out.println("Cliente registrado correctamente.");
+        return nuevo;
+    }
+
+    public void guardarDatos(String nombreFichero) {
+        File file = new File(nombreFichero);
+        try {
+            FileOutputStream fos = new FileOutputStream(file);
+            ObjectOutputStream oos = new ObjectOutputStream(fos);
+
+            oos.writeObject(clientes);
+            oos.writeObject(productos);
+
+            oos.close();
+            fos.close();
+            System.out.println("Datos guardados correctamente.");
+
+        } catch (IOException e) {
+            System.out.println("Error al guardar: " + e.getMessage());
+        }
+    }
+
+    public void cargarDatos(String nombreFichero) {
+        File file = new File(nombreFichero);
+        if (file.isFile()) {
+            try {
+                FileInputStream fis = new FileInputStream(file);
+                ObjectInputStream ois = new ObjectInputStream(fis);
+
+                clientes = (Map<String, Cliente>) ois.readObject();
+                productos = (Map<String, Producto>) ois.readObject();
+
+                ois.close();
+                fis.close();
+
+                System.out.println("Datos cargados correctamente.");
+            } catch (IOException | ClassNotFoundException e) {
+                System.out.println("Error en la carga: " + e.getMessage());
+            }
+        } else {
+            System.out.println("El fichero no existe.");
+        }
     }
 }

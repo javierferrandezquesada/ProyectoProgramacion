@@ -1,3 +1,4 @@
+import java.io.Serializable;
 
 /**
  * Simula una pasarela de pagos que valida diferentes métodos de pago y
@@ -6,7 +7,7 @@
  * @version 1.4
  */
 
-public class PasarelaDePago {
+public class PasarelaDePago implements Serializable {
 
     private double importe;
     private long codigoPago;

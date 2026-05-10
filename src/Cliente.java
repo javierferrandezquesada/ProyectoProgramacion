@@ -1,3 +1,4 @@
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
@@ -7,7 +8,7 @@ import java.util.ArrayList;
  * @author Javier Ferrández
  * @version 1.1
  */
-public class Cliente {
+public class Cliente implements Serializable {
 
     private String nombre;
     private String apellidos;
@@ -85,4 +86,7 @@ public class Cliente {
         return telefono;
     }
 
+    public String getNombre() {
+        return nombre;
+    }
 }
