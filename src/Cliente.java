@@ -89,4 +89,8 @@ public class Cliente implements Serializable {
     public String getNombre() {
         return nombre;
     }
+
+    public String getApellidos() {
+        return apellidos;
+    }
 }

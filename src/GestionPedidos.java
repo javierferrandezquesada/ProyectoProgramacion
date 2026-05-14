@@ -49,6 +49,8 @@ public class GestionPedidos {
             System.out.println("\n--- MENÚ DE ACCESO ---");
             System.out.println("1. Buscar cliente (Teléfono)");
             System.out.println("2. Registrar nuevo cliente");
+            System.out.println("3. Listar todos los clientes");
+            System.out.println("4. Ver catálogo de productos");
             System.out.println("0. Salir");
             System.out.print("Seleccione una opción: ");
             String seleccionMenuCliente = sc.nextLine();
@@ -72,7 +74,11 @@ public class GestionPedidos {
                 } else {
                     System.out.println("Error: El teléfono introducido no es válido.");
                 }
-            } else if (seleccionMenuCliente.equals("0")) {
+            }else if (seleccionMenuCliente.equals("3")) {
+                listarClientes();
+            } else if (seleccionMenuCliente.equals("4")) {
+                listarProductos();
+            }else if (seleccionMenuCliente.equals("0")) {
                 terminarPrograma = true;
             } else {
                 System.out.println("Opción incorrecta.");
@@ -285,9 +291,34 @@ public class GestionPedidos {
                 System.out.println("Datos cargados correctamente.");
             } catch (IOException | ClassNotFoundException e) {
                 System.out.println("Error en la carga: " + e.getMessage());
+                cargarCatalogoProductos();
             }
         } else {
             System.out.println("El fichero no existe.");
+            cargarCatalogoProductos();
+        }
+    }
+
+    public void listarClientes() {
+        System.out.println("\n--- CLIENTES REGISTRADOS ---");
+        if (clientes.isEmpty()) {
+            System.out.println("No hay clientes registrados.");
+        } else {
+            for (Cliente c : clientes.values()) {
+                System.out.println("Nombre: " + c.getNombre() + " " + c.getApellidos() +
+                        " | Teléfono: " + c.getTelefono());
+            }
+        }
+    }
+
+    public void listarProductos() {
+        System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
+        if (productos.isEmpty()) {
+            System.out.println("El catálogo está vacío.");
+        } else {
+            for (Producto p : productos.values()) {
+                System.out.println("- " + p.getNombre() + ": " + p.getPrecio() + "€");
+            }
         }
     }
 }
