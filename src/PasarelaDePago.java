@@ -9,6 +9,9 @@ import java.io.Serializable;
 
 public class PasarelaDePago implements Serializable {
 
+    // Atributo para que no me de más errores de carga por el serialVersionUID
+    private static final long serialVersionUID = 1L;
+
     private double importe;
     private long codigoPago;
 

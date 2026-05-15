@@ -10,6 +10,9 @@ import java.util.ArrayList;
  */
 public class Cliente implements Serializable {
 
+    // Atributo para que no me de más errores de carga por el serialVersionUID
+    private static final long serialVersionUID = 1L;
+
     private String nombre;
     private String apellidos;
     private LocalDate fechaDeAlta;
@@ -66,6 +69,18 @@ public class Cliente implements Serializable {
 
             if (!esRepetido) {
                 historial.add(nuevoPedido);
+            }
+        }
+    }
+
+    public void mostrarHistorialPedidos() {
+        System.out.println("Historial de pedidos de: " + this.nombre + " " + this.apellidos);
+        if (historial.isEmpty()) {
+            System.out.println("Este cliente aún no ha realizado pedidos pagados.");
+        } else {
+            for (Pedido p : historial) {
+                System.out.println("\n----------------------------------");
+                System.out.println(p.toString());
             }
         }
     }

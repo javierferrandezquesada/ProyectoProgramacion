@@ -23,7 +23,7 @@ public class GestionPedidos {
         String opcionCarga = "";
         while (!opcionCarga.equals("1") && !opcionCarga.equals("2")) {
             System.out.println("1. Cargar datos desde fichero");
-            System.out.println("2. Iniciar con datos predeterminados (Pruebas)");
+            System.out.println("2. Iniciar con datos de prueba");
             System.out.print("Seleccione una opción (1 o 2): ");
             opcionCarga = sc.nextLine();
 
@@ -87,72 +87,95 @@ public class GestionPedidos {
 
 
         if (clienteActual != null) {
-            Pedido nuevoPedido = clienteActual.realizarPedido();
+            boolean volverAlMenuAcceso = false;
 
-            // Gestión del pedido
-            while (nuevoPedido.getCodigoPago() == 0) {
-                boolean seguirAnadiendo = true;
+            while (!volverAlMenuAcceso) {
+                System.out.println("\n--- BIENVENIDO/A " + clienteActual.getNombre().toUpperCase() + " ---");
+                System.out.println("1. Realizar nuevo pedido");
+                System.out.println("2. Consultar mis pedidos anteriores");
+                System.out.println("0. Cerrar sesión y volver");
+                System.out.print("Seleccione una opción: ");
+                String opcionPanel = sc.nextLine();
 
-                while (seguirAnadiendo) {
-                    System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
-                    // Usamos lista temporal con los valores del mapa para poder acceder a
-                    // los productos por su posicion
-                    ArrayList<Producto> listaTemporal = new ArrayList<>(productos.values());
+                if (opcionPanel.equals("1")) {
+                    Pedido nuevoPedido = clienteActual.realizarPedido();
 
-                    for (int i = 0; i < listaTemporal.size(); i++) {
-                        Producto p = listaTemporal.get(i);
-                        System.out.println((i + 1) + ".- " + p.getNombre() + "\t\t" + p.getPrecio() + "€");
-                    }
+                    // Gestión del pedido
+                    while (nuevoPedido.getCodigoPago() == 0) {
+                        boolean seguirAnadiendo = true;
 
-                    System.out.print("Elige un producto (0 para terminar, B para borrar): ");
-                    String entradaOpcion = sc.nextLine().toUpperCase();
+                        while (seguirAnadiendo) {
+                            System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
+                            // Usamos lista temporal con los valores del mapa para poder acceder a
+                            // los productos por su posicion
+                            ArrayList<Producto> listaTemporal = new ArrayList<>(productos.values());
 
-                    if (entradaOpcion.equals("B")) {
-                        System.out.print("Introduce la posición del producto a borrar del ticket: ");
-                        String posicionTicket = sc.nextLine();
-                        if (posicionTicket.length() > 0 && posicionTicket.charAt(0) >= '1' && posicionTicket.charAt(0) <= '9') {
-                            int posicion = Integer.parseInt(posicionTicket);
-                            nuevoPedido.eliminarProducto(posicion - 1);
-                            System.out.println("Producto eliminado.");
-                        } else {
-                            System.out.println("Posición no válida.");
+                            for (int i = 0; i < listaTemporal.size(); i++) {
+                                Producto p = listaTemporal.get(i);
+                                System.out.println((i + 1) + ".- " + p.getNombre() + "\t\t" + p.getPrecio() + "€");
+                            }
+
+                            System.out.print("Elige un producto (0 para terminar, B para borrar): ");
+                            String entradaOpcion = sc.nextLine().toUpperCase();
+
+                            if (entradaOpcion.equals("B")) {
+                                System.out.print("Introduce la posición del producto a borrar del ticket: ");
+                                String posicionTicket = sc.nextLine();
+                                if (posicionTicket.length() > 0 && posicionTicket.charAt(0) >= '1' && posicionTicket.charAt(0) <= '9') {
+                                    int posicion = Integer.parseInt(posicionTicket);
+                                    nuevoPedido.eliminarProducto(posicion - 1);
+                                    System.out.println("Producto eliminado.");
+                                } else {
+                                    System.out.println("Posición no válida.");
+                                }
+                            } else if (entradaOpcion.length() >= 1 && entradaOpcion.matches("[0-9]+")) { // Mejora ligera para aceptar números de más de un dígito
+                                int opcionNumerica = Integer.parseInt(entradaOpcion);
+
+                                if (opcionNumerica == 0) {
+                                    seguirAnadiendo = false;
+                                } else if (opcionNumerica > 0 && opcionNumerica <= listaTemporal.size()) {
+                                    nuevoPedido.agregarProducto(listaTemporal.get(opcionNumerica - 1));
+                                } else {
+                                    System.out.println("Esa opción no existe.");
+                                }
+                            } else {
+                                System.out.println("Error: Introduce un número o la letra 'B'.");
+                            }
                         }
-                    } else if (entradaOpcion.length() == 1 && entradaOpcion.charAt(0) >= '0' && entradaOpcion.charAt(0) <= '9') {
-                        int opcionNumerica = Integer.parseInt(entradaOpcion);
 
-                        if (opcionNumerica == 0) {
-                            seguirAnadiendo = false;
-                        } else if (opcionNumerica > 0 && opcionNumerica <= listaTemporal.size()) {
-                            nuevoPedido.agregarProducto(listaTemporal.get(opcionNumerica - 1));
-                        } else {
-                            System.out.println("Esa opción no existe.");
+                        System.out.println("\n--- RESUMEN ---");
+                        System.out.println(nuevoPedido);
+
+                        String respuesta = "";
+                        boolean respuestaValida = false;
+
+                        while (!respuestaValida) {
+                            System.out.print("¿Desea proceder al pago? (S/N): ");
+                            respuesta = sc.nextLine().toUpperCase();
+
+                            if (respuesta.equals("S") || respuesta.equals("N")) {
+                                respuestaValida = true;
+                            } else {
+                                System.out.println("Error: Por favor, pulse solo S para pagar o N para seguir comprando.");
+                            }
                         }
-                    } else {
-                        System.out.println("Error: Introduce un número o la letra 'B'.");
+
+                        if (respuesta.equals("S")) {
+                            realizarProcesoPago(nuevoPedido, sc);
+                        }
+                        // Si es "N", el bucle principal se repite y vuelve a entrar en "seguirAnadiendo"
                     }
+
                 }
-
-                System.out.println("\n--- RESUMEN ---");
-                System.out.println(nuevoPedido);
-
-                String respuesta = "";
-                boolean respuestaValida = false;
-
-                while (!respuestaValida) {
-                    System.out.print("¿Desea proceder al pago? (S/N): ");
-                    respuesta = sc.nextLine().toUpperCase();
-
-                    if (respuesta.equals("S") || respuesta.equals("N")) {
-                        respuestaValida = true;
-                    } else {
-                        System.out.println("Error: Por favor, pulse solo S para pagar o N para seguir comprando.");
-                    }
+                else if (opcionPanel.equals("2")) {
+                    clienteActual.mostrarHistorialPedidos();
                 }
-
-                if (respuesta.equals("S")) {
-                    realizarProcesoPago(nuevoPedido, sc);
+                else if (opcionPanel.equals("0")) {
+                    volverAlMenuAcceso = true;
                 }
-                // Si es "N", el bucle principal se repite y vuelve a entrar en "seguirAnadiendo"
+                else {
+                    System.out.println("Opción no válida.");
+                }
             }
         }
 
@@ -304,9 +327,9 @@ public class GestionPedidos {
         if (clientes.isEmpty()) {
             System.out.println("No hay clientes registrados.");
         } else {
-            for (Cliente c : clientes.values()) {
-                System.out.println("Nombre: " + c.getNombre() + " " + c.getApellidos() +
-                        " | Teléfono: " + c.getTelefono());
+            for (Cliente cliente : clientes.values()) {
+                System.out.println("Nombre: " + cliente.getNombre() + " " + cliente.getApellidos() +
+                        " | Teléfono: " + cliente.getTelefono());
             }
         }
     }
@@ -316,9 +339,21 @@ public class GestionPedidos {
         if (productos.isEmpty()) {
             System.out.println("El catálogo está vacío.");
         } else {
-            for (Producto p : productos.values()) {
-                System.out.println("- " + p.getNombre() + ": " + p.getPrecio() + "€");
+            for (Producto producto : productos.values()) {
+                System.out.println("- " + producto.getNombre() + ": " + producto.getPrecio() + "€");
             }
+        }
+    }
+
+    public void consultarPedidosCliente(Scanner sc) {
+        System.out.print("Introduce el teléfono del cliente para ver sus pedidos: ");
+        String telefono = Utils.limpiarCadena(sc.nextLine());
+
+        if (clientes.containsKey(telefono)) {
+            Cliente cliente = clientes.get(telefono);
+            cliente.mostrarHistorialPedidos();
+        } else {
+            System.out.println("Error: Cliente no encontrado.");
         }
     }
 }

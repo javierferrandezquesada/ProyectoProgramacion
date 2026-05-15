@@ -9,6 +9,9 @@ import java.util.ArrayList;
  * @version 1.2
  */
 public class Pedido implements Serializable {
+    // Atributo para que no me de más errores de carga por el serialVersionUID
+    private static final long serialVersionUID = 1L;
+
     private Cliente cliente;
     private LocalDateTime fechaHora;
     private ArrayList<Producto> listaProductos = new ArrayList<>();
