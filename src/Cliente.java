@@ -6,7 +6,7 @@ import java.util.ArrayList;
  * Representa a un cliente y almacena sus datos personales,
  * dirección y un historial de los pedidos que ha pagado satisfactoriamente.
  * @author Javier Ferrández
- * @version 1.1
+ * @version 1.3
  */
 public class Cliente implements Serializable {
 
@@ -42,6 +42,13 @@ public class Cliente implements Serializable {
 
         this.direccion = direccion;
     }
+
+    /**
+     * Constructor secundario que inicializa un cliente únicamente con su nombre
+     * y apellidos, transformándolos a minúsculas y mayúsculas respectivamente.
+     * @param nombre Nombre del cliente.
+     * @param apellidos Apellidos del cliente.
+     */
     public Cliente(String nombre, String apellidos) {
         this.nombre = nombre.toLowerCase();
         this.apellidos = apellidos.toUpperCase();
@@ -73,6 +80,10 @@ public class Cliente implements Serializable {
         }
     }
 
+    /**
+     * Muestra por consola el historial completo de los pedidos que el cliente
+     * ha pagado satisfactoriamente hasta la fecha.
+     */
     public void mostrarHistorialPedidos() {
         System.out.println("Historial de pedidos de: " + this.nombre + " " + this.apellidos);
         if (historial.isEmpty()) {

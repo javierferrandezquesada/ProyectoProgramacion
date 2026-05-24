@@ -6,7 +6,7 @@ import java.util.ArrayList;
  * Gestiona los productos del pedido, el cálculo del importe total
  * y el estado del pedido.
  * @author Javier Ferrández
- * @version 1.2
+ * @version 1.3
  */
 public class Pedido implements Serializable {
     // Atributo para que no me de más errores de carga por el serialVersionUID
@@ -19,6 +19,11 @@ public class Pedido implements Serializable {
     private PasarelaDePago pago;
     private String estado = "PENDIENTE";
 
+    /**
+     * Crea un nuevo pedido asociado a un cliente específico y registra
+     * la fecha y hora en el momento de su creación.
+     * @param cliente El objeto Cliente que realiza el pedido.
+     */
     public Pedido(Cliente cliente) {
         this.cliente = cliente;
         this.fechaHora = LocalDateTime.now();

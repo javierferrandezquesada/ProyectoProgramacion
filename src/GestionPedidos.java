@@ -5,7 +5,7 @@ import java.util.*;
  * Clase principal de lógica que une la interacción entre
  * el catálogo de productos, los clientes y la interfaz de usuario.
  * @author Javier Ferrández
- * @version 1.5
+ * @version 1.6
  */
 
 public class GestionPedidos {
@@ -236,10 +236,18 @@ public class GestionPedidos {
         }
     }
 
+    /**
+     * Registra un nuevo cliente en el mapa utilizando su teléfono como clave.
+     * @param cliente El objeto Cliente que se va a dar de alta.
+     */
     public void darAltaCliente(Cliente cliente) {
         clientes.put(cliente.getTelefono(), cliente);
     }
 
+    /**
+     * Registra un nuevo producto en el catálogo utilizando su nombre como clave.
+     * @param producto El objeto Producto que se va a añadir al catálogo.
+     */
     public void darAltaProducto(Producto producto) {
         productos.put(producto.getNombre(), producto);
     }
@@ -280,6 +288,12 @@ public class GestionPedidos {
         return nuevo;
     }
 
+
+    /**
+     * Guarda el estado actual de la aplicación (clientes y productos)
+     * en un fichero
+     * @param nombreFichero Nombre del archivo donde se almacenarán los datos.
+     */
     public void guardarDatos(String nombreFichero) {
         File file = new File(nombreFichero);
         try {
@@ -298,6 +312,11 @@ public class GestionPedidos {
         }
     }
 
+    /**
+     * Recupera los datos de clientes y productos desde un fichero
+     * Si el fichero no existe o ocurre un error, inicializa el catálogo con datos de prueba.
+     * @param nombreFichero Nombre del archivo desde el que se cargarán los datos.
+     */
     public void cargarDatos(String nombreFichero) {
         File file = new File(nombreFichero);
         if (file.isFile()) {
@@ -322,6 +341,10 @@ public class GestionPedidos {
         }
     }
 
+    /**
+     * Muestra una lista de todos los clientes registrados
+     * mostrando su nombre, apellidos y teléfono.
+     */
     public void listarClientes() {
         System.out.println("\n--- CLIENTES REGISTRADOS ---");
         if (clientes.isEmpty()) {
@@ -334,6 +357,9 @@ public class GestionPedidos {
         }
     }
 
+    /**
+     * Muestra por consola el catálogo de productos junto con sus precios.
+     */
     public void listarProductos() {
         System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
         if (productos.isEmpty()) {
@@ -342,18 +368,6 @@ public class GestionPedidos {
             for (Producto producto : productos.values()) {
                 System.out.println("- " + producto.getNombre() + ": " + producto.getPrecio() + "€");
             }
-        }
-    }
-
-    public void consultarPedidosCliente(Scanner sc) {
-        System.out.print("Introduce el teléfono del cliente para ver sus pedidos: ");
-        String telefono = Utils.limpiarCadena(sc.nextLine());
-
-        if (clientes.containsKey(telefono)) {
-            Cliente cliente = clientes.get(telefono);
-            cliente.mostrarHistorialPedidos();
-        } else {
-            System.out.println("Error: Cliente no encontrado.");
         }
     }
 }
