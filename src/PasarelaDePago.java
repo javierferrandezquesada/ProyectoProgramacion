@@ -104,6 +104,10 @@ public class PasarelaDePago implements Serializable {
         }
     }
 
+    /**
+     * Obtiene el código único de pago generado para la transacción.
+     * @return El código de pago (timestamp) si la transacción finalizó con éxito, o 0 si no se ha pagado.
+     */
     public long getCodigoPago() {
         return codigoPago;
     }

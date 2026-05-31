@@ -163,20 +163,44 @@ public class Pedido implements Serializable {
     }
 
 
+    /**
+     * Obtiene el cliente que ha realizado este pedido.
+     * @return El objeto Cliente asociado al pedido.
+     */
     public Cliente getCliente() {
         return cliente;
     }
 
+    /**
+     * Obtiene el código único de pago del pedido a través de su pasarela.
+     * @return El código de pago si está pagado, o 0 si el pago está pendiente.
+     */
     public long getCodigoPago() {
         return (pago != null) ? pago.getCodigoPago() : 0;
     }
 
+    /**
+     * Obtiene el importe total acumulado del pedido basado en sus productos.
+     * @return El valor total del pedido en euros.
+     */
     public double getImporteTotal() {
         return importeTotal;
     }
 
+    /**
+     * Asigna o vincula una pasarela de pago específica a este pedido.
+     * @param pasarelaDePago El objeto PasarelaDePago que gestionará el cobro.
+     */
     public void setPago(PasarelaDePago pasarelaDePago) {
         this.pago = pasarelaDePago;
+    }
+
+    /**
+     * Obtiene una copia de la lista de productos incluidos actualmente en el pedido.
+     * @return Una nueva lista con los objetos Producto del pedido.
+     */
+    public java.util.List<Producto> getProductos() {
+        return new java.util.ArrayList<>(listaProductos);
     }
 
 }

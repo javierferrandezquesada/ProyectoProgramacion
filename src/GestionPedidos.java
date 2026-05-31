@@ -255,14 +255,14 @@ public class GestionPedidos {
     /**
      * Registra los clientes iniciales en el sistema para pruebas.
      */
-    private void cargarClientesPredeterminados() {
+    void cargarClientesPredeterminados() {
         darAltaCliente(new Cliente("Javier", "Ferrández", "776245688", "Calle 1"));
     }
 
     /**
      * Inicializa el catálogo de productos disponibles.
      */
-    private void cargarCatalogoProductos() {
+    void cargarCatalogoProductos() {
         darAltaProducto(new Producto("Agua", 1.25));
         darAltaProducto(new Producto("Bocadillo", 3.5));
         darAltaProducto(new Producto("Cerveza", 1.25));
@@ -368,6 +368,63 @@ public class GestionPedidos {
             for (Producto producto : productos.values()) {
                 System.out.println("- " + producto.getNombre() + ": " + producto.getPrecio() + "€");
             }
+        }
+    }
+
+    // Añade esto dentro de GestionPedidos.java
+
+    /**
+     * Busca un cliente por su número de teléfono en el mapa.
+     */
+    public Cliente getClientePorTelefono(String telefono) {
+        return clientes.get(Utils.limpiarCadena(telefono));
+    }
+
+    /**
+     * Busca un producto en el catálogo por su nombre (en mayúsculas).
+     */
+    public Producto getProductoPorNombre(String nombre) {
+        if (nombre == null) return null;
+        return productos.get(nombre.toUpperCase());
+    }
+
+    /**
+     * Elimina un producto del catálogo por su nombre.
+     */
+    public boolean eliminarProductoPorNombre(String nombre) {
+        if (nombre == null) return false;
+        String nombreUpper = nombre.toUpperCase();
+        if (productos.containsKey(nombreUpper)) {
+            productos.remove(nombreUpper);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Obtiene la colección completa de todos los clientes registrados en el sistema.
+     * @return Un objeto Collection con todos los clientes.
+     */
+    public Collection<Cliente> getClientes() {
+        return clientes.values();
+    }
+
+    /**
+     * Obtiene la colección completa de todos los productos disponibles en el catálogo.
+     * @return Un objeto Collection con todos los productos.
+     */
+    public Collection<Producto> getProductos() {
+        return productos.values();
+    }
+
+    /**
+     * Añade un nuevo cliente al sistema asociándolo a su número de teléfono limpio.
+     * Si el cliente proporcionado es nulo, no realiza ninguna acción.
+     * @param cliente El objeto Cliente que se desea registrar.
+     */
+    public void agregarCliente(Cliente cliente) {
+        if (cliente != null) {
+            clientes.put(Utils.limpiarCadena(cliente.getTelefono()), cliente);
         }
     }
 }

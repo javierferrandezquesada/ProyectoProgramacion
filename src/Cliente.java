@@ -108,15 +108,52 @@ public class Cliente implements Serializable {
     }
 
 
+    /**
+     * Obtiene el número de teléfono limpio del cliente.
+     * @return Cadena con el teléfono sin espacios ni caracteres especiales.
+     */
     public String getTelefono() {
         return telefono;
     }
 
+    /**
+     * Obtiene el nombre del cliente en minúsculas.
+     * @return El nombre del cliente.
+     */
     public String getNombre() {
         return nombre;
     }
 
+    /**
+     * Obtiene los apellidos del cliente en mayúsculas.
+     * @return Los apellidos del cliente.
+     */
     public String getApellidos() {
         return apellidos;
     }
+
+    /**
+     * Obtiene una copia de la lista del historial de pedidos del cliente.
+     * @return Una nueva lista que contiene los pedidos pagados.
+     */
+    public java.util.List<Pedido> getHistorial() {
+        return new java.util.ArrayList<>(historial);
+    }
+
+    /**
+     * Obtiene la dirección o domicilio del cliente.
+     * @return La dirección del cliente.
+     */
+    public String getDireccion() {
+        return direccion;
+    }
+
+    /**
+     * Obtiene la fecha en la que el cliente fue dado de alta en el sistema.
+     * @return Objeto LocalDate con la fecha de alta.
+     */
+    public java.time.LocalDate getFechaDeAlta() {
+        return fechaDeAlta;
+    }
+
 }

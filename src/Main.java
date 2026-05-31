@@ -17,7 +17,15 @@ public class Main{
          */
 
         GestionPedidos app = new GestionPedidos();
-        app.iniciarPrograma();
+//        app.iniciarPrograma();
+
+        app.cargarClientesPredeterminados();
+        app.cargarCatalogoProductos();
+
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            MainFrame ventana = new MainFrame(app);
+            ventana.setVisible(true);
+        });
 
 
     }
