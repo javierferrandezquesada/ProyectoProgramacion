@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * Ventana principal de la aplicación para la gestión de pedidos mediante Java Swing.
  * * @author Javier Ferrández
- * @version 1.4
+ * @version 1.5
  */
 public class MainFrame extends JFrame {
 
@@ -140,8 +140,8 @@ public class MainFrame extends JFrame {
      */
     private void actualizarTablaClientes() {
         modeloClientes.setRowCount(0);
-        for (Cliente c : servicio.getClientes()) {
-            modeloClientes.addRow(new Object[]{c.getNombre(), c.getApellidos(), c.getTelefono()});
+        for (Cliente cliente : servicio.getClientes()) {
+            modeloClientes.addRow(new Object[]{cliente.getNombre(), cliente.getApellidos(), cliente.getTelefono()});
         }
     }
 
@@ -150,8 +150,8 @@ public class MainFrame extends JFrame {
      */
     private void actualizarTablaCatalogo() {
         modeloCatalogo.setRowCount(0);
-        for (Producto p : servicio.getProductos()) {
-            modeloCatalogo.addRow(new Object[]{p.getNombre(), p.getPrecio()});
+        for (Producto producto : servicio.getProductos()) {
+            modeloCatalogo.addRow(new Object[]{producto.getNombre(), producto.getPrecio()});
         }
     }
 
@@ -162,16 +162,16 @@ public class MainFrame extends JFrame {
         modeloTicket.setRowCount(0);
         if (pedidoActual == null) return;
 
-        Map<Producto, Integer> conteo = new HashMap<>();
-        for (Producto p : pedidoActual.getProductos()) {
-            conteo.put(p, conteo.getOrDefault(p, 0) + 1);
+        Map<Producto, Integer> contador = new HashMap<>();
+        for (Producto producto : pedidoActual.getProductos()) {
+            contador.put(producto, contador.getOrDefault(producto, 0) + 1);
         }
 
-        for (Map.Entry<Producto, Integer> fila : conteo.entrySet()) {
-            Producto p = fila.getKey();
+        for (Map.Entry<Producto, Integer> fila : contador.entrySet()) {
+            Producto producto = fila.getKey();
             int cantidad = fila.getValue();
-            double subtotal = p.getPrecio() * cantidad;
-            modeloTicket.addRow(new Object[]{cantidad, p.getNombre(), subtotal});
+            double subtotal = producto.getPrecio() * cantidad;
+            modeloTicket.addRow(new Object[]{cantidad, producto.getNombre(), subtotal});
         }
 
         etiquetaTotal.setText("Total: " + pedidoActual.getImporteTotal() + " €");
@@ -182,11 +182,11 @@ public class MainFrame extends JFrame {
      */
     private void buscarCliente() {
         String telefono = campoBuscarTelefono.getText();
-        Cliente c = servicio.getClientePorTelefono(telefono);
+        Cliente cliente = servicio.getClientePorTelefono(telefono);
 
         modeloClientes.setRowCount(0);
-        if (c != null) {
-            modeloClientes.addRow(new Object[]{c.getNombre(), c.getApellidos(), c.getTelefono()});
+        if (cliente != null) {
+            modeloClientes.addRow(new Object[]{cliente.getNombre(), cliente.getApellidos(), cliente.getTelefono()});
         } else {
             JOptionPane.showMessageDialog(this, "Cliente no encontrado");
             actualizarTablaClientes();
@@ -219,11 +219,11 @@ public class MainFrame extends JFrame {
      */
     private void empezarPedido() {
         String telefono = JOptionPane.showInputDialog(this, "Teléfono del cliente:");
-        Cliente c = servicio.getClientePorTelefono(telefono);
+        Cliente cliente = servicio.getClientePorTelefono(telefono);
 
-        if (c != null) {
-            pedidoActual = c.realizarPedido();
-            etiquetaClienteInfo.setText("Cliente actual: " + c.getNombre());
+        if (cliente != null) {
+            pedidoActual = cliente.realizarPedido();
+            etiquetaClienteInfo.setText("Cliente actual: " + cliente.getNombre());
             actualizarTablaTicket();
         } else {
             JOptionPane.showMessageDialog(this, "Cliente no existe. Dale de alta primero.");
@@ -241,11 +241,11 @@ public class MainFrame extends JFrame {
 
         int fila = tablaCatalogo.getSelectedRow();
         if (fila != -1) {
-            String nombreProd = (String) modeloCatalogo.getValueAt(fila, 0);
-            Producto p = servicio.getProductoPorNombre(nombreProd);
+            String nombreProducto = (String) modeloCatalogo.getValueAt(fila, 0);
+            Producto producto = servicio.getProductoPorNombre(nombreProducto);
 
-            if (p != null) {
-                pedidoActual.agregarProducto(p);
+            if (producto != null) {
+                pedidoActual.agregarProducto(producto);
                 actualizarTablaTicket();
             }
         }

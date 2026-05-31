@@ -5,7 +5,7 @@ import java.util.*;
  * Clase principal de lógica que une la interacción entre
  * el catálogo de productos, los clientes y la interfaz de usuario.
  * @author Javier Ferrández
- * @version 1.6
+ * @version 1.7
  */
 
 public class GestionPedidos {
@@ -47,10 +47,13 @@ public class GestionPedidos {
 
         while (clienteActual == null && !terminarPrograma) {
             System.out.println("\n--- MENÚ DE ACCESO ---");
-            System.out.println("1. Buscar cliente (Teléfono)");
+            System.out.println("1. Iniciar Sesión (Teléfono)");
             System.out.println("2. Registrar nuevo cliente");
             System.out.println("3. Listar todos los clientes");
             System.out.println("4. Ver catálogo de productos");
+            System.out.println("5. Cargar fichero adicional");
+            System.out.println("6. Guardar en fichero existente");
+            System.out.println("7. Añadir un nuevo producto");
             System.out.println("0. Salir");
             System.out.print("Seleccione una opción: ");
             String seleccionMenuCliente = sc.nextLine();
@@ -74,11 +77,31 @@ public class GestionPedidos {
                 } else {
                     System.out.println("Error: El teléfono introducido no es válido.");
                 }
-            }else if (seleccionMenuCliente.equals("3")) {
+            } else if (seleccionMenuCliente.equals("3")) {
                 listarClientes();
             } else if (seleccionMenuCliente.equals("4")) {
                 listarProductos();
-            }else if (seleccionMenuCliente.equals("0")) {
+            } else if (seleccionMenuCliente.equals("5")) {
+                System.out.print("Introduce el nombre del fichero adicional a cargar: ");
+                cargarFicheroAdicional(sc.nextLine());
+            } else if (seleccionMenuCliente.equals("6")) {
+                System.out.print("Introduce el nombre del fichero existente donde fusionar los datos: ");
+                guardarFicheroExistente(sc.nextLine());
+            }else if (seleccionMenuCliente.equals("7")) {
+                System.out.print("Introduce el nombre del nuevo producto: ");
+                String nomProd = sc.nextLine().toUpperCase();
+
+                if (productos.containsKey(nomProd)) {
+                    System.out.println("Error: Ese producto ya existe en el catálogo.");
+                } else {
+                    System.out.print("Introduce el precio del producto: ");
+                    double precioProd = Double.parseDouble(sc.nextLine());
+
+                    Producto nuevoP = new Producto(nomProd, precioProd);
+                    productos.put(nomProd, nuevoP);
+                    System.out.println("Producto añadido con éxito al catálogo.");
+                }
+            } else if (seleccionMenuCliente.equals("0")) {
                 terminarPrograma = true;
             } else {
                 System.out.println("Opción incorrecta.");
@@ -106,8 +129,6 @@ public class GestionPedidos {
 
                         while (seguirAnadiendo) {
                             System.out.println("\n--- CATÁLOGO DE PRODUCTOS ---");
-                            // Usamos lista temporal con los valores del mapa para poder acceder a
-                            // los productos por su posicion
                             ArrayList<Producto> listaTemporal = new ArrayList<>(productos.values());
 
                             for (int i = 0; i < listaTemporal.size(); i++) {
@@ -121,14 +142,21 @@ public class GestionPedidos {
                             if (entradaOpcion.equals("B")) {
                                 System.out.print("Introduce la posición del producto a borrar del ticket: ");
                                 String posicionTicket = sc.nextLine();
-                                if (posicionTicket.length() > 0 && posicionTicket.charAt(0) >= '1' && posicionTicket.charAt(0) <= '9') {
+
+                                if (posicionTicket.matches("[0-9]+")) {
                                     int posicion = Integer.parseInt(posicionTicket);
-                                    nuevoPedido.eliminarProducto(posicion - 1);
-                                    System.out.println("Producto eliminado.");
+
+                                    if (posicion > 0 && posicion <= nuevoPedido.getProductos().size()) {
+                                        nuevoPedido.eliminarProducto(posicion - 1);
+                                        System.out.println("Producto eliminado.");
+                                    } else {
+                                        System.out.println("Error: Esa posición no existe en tu ticket.");
+                                    }
                                 } else {
-                                    System.out.println("Posición no válida.");
+                                    System.out.println("Posición no válida. Debe ser un número entero.");
                                 }
-                            } else if (entradaOpcion.length() >= 1 && entradaOpcion.matches("[0-9]+")) { // Mejora ligera para aceptar números de más de un dígito
+
+                            } else if (entradaOpcion.length() >= 1 && entradaOpcion.matches("[0-9]+")) {
                                 int opcionNumerica = Integer.parseInt(entradaOpcion);
 
                                 if (opcionNumerica == 0) {
@@ -163,7 +191,6 @@ public class GestionPedidos {
                         if (respuesta.equals("S")) {
                             realizarProcesoPago(nuevoPedido, sc);
                         }
-                        // Si es "N", el bucle principal se repite y vuelve a entrar en "seguirAnadiendo"
                     }
 
                 }
@@ -179,10 +206,19 @@ public class GestionPedidos {
             }
         }
 
-        System.out.print("\n¿Desea guardar los cambios antes de salir? (S/N): ");
-        if (sc.nextLine().equalsIgnoreCase("S")) {
+        System.out.println("\n¿Desea guardar los cambios antes de salir?");
+        System.out.println("1. Guardar de forma normal (Sobrescribir archivo)");
+        System.out.println("2. Guardar y combinar en archivo existente ");
+        System.out.println("0. Salir sin guardar");
+        System.out.print("Seleccione opción: ");
+        String opcionGuardar = sc.nextLine();
+
+        if (opcionGuardar.equals("1")) {
             System.out.print("Introduce el nombre del fichero para guardar: ");
             guardarDatos(sc.nextLine());
+        } else if (opcionGuardar.equals("2")) {
+            System.out.print("Introduce el nombre del fichero existente donde fusionar los datos: ");
+            guardarFicheroExistente(sc.nextLine());
         }
 
         System.out.println("\nGRACIAS POR USAR NUESTRO SOFTWARE!");
@@ -371,8 +407,6 @@ public class GestionPedidos {
         }
     }
 
-    // Añade esto dentro de GestionPedidos.java
-
     /**
      * Busca un cliente por su número de teléfono en el mapa.
      */
@@ -425,6 +459,103 @@ public class GestionPedidos {
     public void agregarCliente(Cliente cliente) {
         if (cliente != null) {
             clientes.put(Utils.limpiarCadena(cliente.getTelefono()), cliente);
+        }
+    }
+
+    /**
+     * Lee un fichero de datos adicional y agrega los clientes y productos a la
+     * sesión actual en memoria. Si un cliente (teléfono) o producto (nombre)
+     * ya existe en memoria, se ignora para evitar sobrescribir los datos actuales.
+     * @param nombreFichero Nombre del archivo a cargar.
+     */
+    public void cargarFicheroAdicional(String nombreFichero) {
+        File file = new File(nombreFichero);
+
+        if (file.isFile()) {
+            try (FileInputStream fis = new FileInputStream(file);
+                 ObjectInputStream ois = new ObjectInputStream(fis)) {
+
+                // Leemos los mapas del fichero adicional
+                Map<String, Cliente> clientesNuevos = (Map<String, Cliente>) ois.readObject();
+                Map<String, Producto> productosNuevos = (Map<String, Producto>) ois.readObject();
+
+                int clientesAnadidos = 0;
+                int productosAnadidos = 0;
+
+                // Añadir clientes evitando duplicados
+                for (Map.Entry<String, Cliente> entry : clientesNuevos.entrySet()) {
+                    String telefono = entry.getKey();
+                    Cliente nuevoCliente = entry.getValue();
+
+                    // Si el mapa actual no contiene ese teléfono, se añade
+                    if (!this.clientes.containsKey(telefono)) {
+                        this.clientes.put(telefono, nuevoCliente);
+                        clientesAnadidos++;
+                    }
+                }
+
+                // Añadir productos evitando duplicados
+                for (Map.Entry<String, Producto> entry : productosNuevos.entrySet()) {
+                    String nombreProducto = entry.getKey();
+                    Producto nuevoProducto = entry.getValue();
+
+                    if (!this.productos.containsKey(nombreProducto)) {
+                        this.productos.put(nombreProducto, nuevoProducto);
+                        productosAnadidos++;
+                    }
+                }
+
+                System.out.println("Fichero adicional cargado con éxito.");
+                System.out.println("Clientes nuevos añadidos: " + clientesAnadidos);
+                System.out.println("Productos nuevos añadidos: " + productosAnadidos);
+
+            } catch (IOException | ClassNotFoundException e) {
+                System.out.println("Error al cargar el fichero adicional: " + e.getMessage());
+            }
+        } else {
+            System.out.println("El fichero especificado no existe.");
+        }
+    }
+
+    /**
+     * Exporta los datos actuales en memoria y los combina con los de un fichero existente.
+     * Si el registro (cliente/producto) ya existe en el fichero, se actualiza con
+     * la versión más reciente que tenemos en memoria.
+     * @param nombreFichero Nombre del archivo donde se añadirán/combinarán los datos.
+     */
+    public void guardarFicheroExistente(String nombreFichero) {
+        File file = new File(nombreFichero);
+
+        // Mapas temporales para almacenar lo que ya haya en el archivo
+        Map<String, Cliente> clientesFichero = new HashMap<>();
+        Map<String, Producto> productosFichero = new TreeMap<>();
+
+        if (file.isFile()) {
+            try (FileInputStream fis = new FileInputStream(file);
+                 ObjectInputStream ois = new ObjectInputStream(fis)) {
+
+                clientesFichero = (Map<String, Cliente>) ois.readObject();
+                productosFichero = (Map<String, Producto>) ois.readObject();
+                System.out.println("Fichero previo detectado. Combinando datos...");
+
+            } catch (IOException | ClassNotFoundException e) {
+                System.out.println("No se pudo leer el fichero previo. Se creará uno nuevo. " + e.getMessage());
+            }
+        }
+
+        clientesFichero.putAll(this.clientes);
+        productosFichero.putAll(this.productos);
+
+        // Sobrescribir el fichero con la información ya combinada
+        try (FileOutputStream fos = new FileOutputStream(file);
+             ObjectOutputStream oos = new ObjectOutputStream(fos)) {
+
+            oos.writeObject(clientesFichero);
+            oos.writeObject(productosFichero);
+            System.out.println("Datos combinados y guardados correctamente en: " + nombreFichero);
+
+        } catch (IOException e) {
+            System.out.println("Error al guardar en el fichero existente: " + e.getMessage());
         }
     }
 }
